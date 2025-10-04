@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Little Notes for You :D</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      background: #d8f5d0; /* light green */
+      overflow-x: hidden;
+    }
+    h1 { color: #2f4f2f; margin-bottom: 10px; }
+    .note-btn {
+      border: 2px solid #2f4f2f; border-radius: 12px;
+      padding: 12px 22px; margin: 10px; font-size: 16px;
+      cursor: pointer; transition: all 0.3s ease; display: inline-block;
+    }
+    .note-btn:nth-child(1){ background:#ffd6e0; }
+    .note-btn:nth-child(2){ background:#d6f5ff; }
+    .note-btn:nth-child(3){ background:#fff5ba; }
+    .note-btn:nth-child(4){ background:#e0ffd6; }
+    .note-btn:nth-child(5){ background:#f0d6ff; }
+    .note-btn:hover{ transform:scale(1.1); background:#c1e1c1; }
+
+    .message, #quiz, #result, #feedback {
+      display: none;
+      margin: 20px auto;
+      max-width: 600px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #ffffffd9;
+      border: 1px solid #2f4f2f;
+      color: #333;
+      position: relative;
+    }
+    .back-btn {
+      margin-top: 15px; padding: 10px 18px;
+      border-radius: 8px; border: none;
+      background: #a3d9a5; cursor: pointer;
+      transition:0.3s;
+    }
+    .back-btn:hover { transform:scale(1.1); background:#8cc98f; }
+
+    #noBtn { position: relative; transition: 0.3s ease; }
+    #yesBtn { transition: 0.3s ease; }
+
+    /* Wheel styling */
+    #wheelCanvas {
+      margin-top: 15px;
+      border: 4px solid #2f4f2f;
+      border-radius: 50%;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple little notes para sayo 🌸</h1>
+  <p>Click a note below whenever you need it</p>
+
+  <div id="main-menu">
+    <button class="note-btn" onclick="showMessage('down')">Click if you are feeling down</button>
+    <button class="note-btn" onclick="showMessage('forgetful')">Click if you want me to remind you something</button>
+    <button class="note-btn" onclick="showMessage('overthinking')">Click if you are overthinking</button>
+    <button class="note-btn" onclick="showMessage('undecided')">Click if you are undecided</button>
+    <button class="note-btn" onclick="showMessage('bored')">Click if you are bored</button>
+  </div>
+
+  <div id="down" class="message">
+    <p>Kakayanin mo lahat yan, hingang malalim lang and move forward ulit 💪 proud of you always!</p>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+  <div id="forgetful" class="message">
+    <p>Don’t forget to take your meds, drink water, ayusin shrimp posture haha, and rest 💖</p>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+  <div id="overthinking" class="message">
+    <p>Sometimes your mind makes problems bigger than they are. Slow down 🌿 you’re doing okay, most importantly don’t forget to pray.</p>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+  <div id="undecided" class="message">
+    <p>🎡 Here’s a wheel of ideas to help you decide:</p>
+    <canvas id="wheelCanvas" width="300" height="300"></canvas><br>
+    <button onclick="spinWheel()">Spin the Wheel 🎲</button>
+    <div id="wheelResult" style="margin-top:10px;font-weight:bold;"></div>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+  <div id="bored" class="message">
+    <p>🤔 Fun Smol Quiz Time!!</p>
+    <button onclick="startQuiz()">Start Quiz</button>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div id="result">
+    <h2 id="finalMessage"></h2>
+    <p id="scoreText"></p>
+    <button onclick="showFeedback()">Continue</button>
+  </div>
+
+  <div id="feedback">
+    <h3>Was this helpful?</h3>
+    <button id="yesBtn" onclick="yesFeedback()">Yes 💖</button>
+    <button id="noBtn" onclick="noFeedback()">No 😅</button>
+    <p id="feedbackNote"></p>
+  </div>
+
+  <canvas id="confettiCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;"></canvas>
+
+  <script>
+    function showMessage(id){
+      document.getElementById('main-menu').style.display='none';
+      document.querySelectorAll('.message').forEach(el=>el.style.display='none');
+      document.getElementById(id).style.display='block';
+    }
+    function goBack(){
+      document.querySelectorAll('.message,#quiz,#result,#feedback').forEach(el=>el.style.display='none');
+      document.getElementById('main-menu').style.display='block';
+    }
+
+    /* 🎡 Spin the Wheel (visual) */
+    const options=["🎬 Watch movies/animes","🎨 Draw something","😴 Nap","🧩 Crafts","📱 Doom scroll (konti lang)","🎮 Games","🍜 Cook/eat yummy","✍️ Write stories"];
+    const wheelCanvas=document.getElementById("wheelCanvas");
+    const ctx=wheelCanvas.getContext("2d");
+    const arc=Math.PI*2/options.length;
+    let startAngle=0;
+
+    function drawWheel(){
+      for(let i=0;i<options.length;i++){
+        const angle=startAngle+i*arc;
+        ctx.beginPath();
+        ctx.fillStyle=i%2?"#d6f5ff":"#ffd6e0";
+        ctx.moveTo(150,150);
+        ctx.arc(150,150,150,angle,angle+arc);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(150,150);
+        ctx.rotate(angle+arc/2);
+        ctx.fillStyle="#000";
+        ctx.font="14px Arial";
+        ctx.fillText(options[i],50,5);
+        ctx.restore();
+      }
+    }
+    drawWheel();
+
+    function spinWheel(){
+      let spinAngle=Math.random()*10+10;
+      let spinTime=0;
+      let spinTimeTotal=3000+Math.random()*2000;
+      function rotate(){
+        spinTime+=30;
+        if(spinTime>=spinTimeTotal){
+          stopRotate();
+          return;
+        }
+        const spinAngleInc=spinAngle*(spinTimeTotal-spinTime)/spinTimeTotal;
+        startAngle+=spinAngleInc*Math.PI/180;
+        ctx.clearRect(0,0,300,300);
+        drawWheel();
+        requestAnimationFrame(rotate);
+      }
+      function stopRotate(){
+        const degrees=startAngle*180/Math.PI+90;
+        const index=Math.floor((360-degrees%360)/(360/options.length))%options.length;
+        document.getElementById("wheelResult").innerText="The wheel said this: "+options[index];
+      }
+      rotate();
+    }
+
+    /* ❓ Quiz */
+    const questions=[
+      {q:"Which planet is known as the Red Planet?",a:["Mars","Venus","Jupiter"],correct:0},
+      {q:"What is the fastest land animal?",a:["Cheetah","Horse","Leopard"],correct:0},
+      {q:"How many continents are there?",a:["5","6","7"],correct:2},
+      {q:"Which ocean is the largest?",a:["Atlantic","Pacific","Indian"],correct:1},
+      {q:"What gas do plants release?",a:["Oxygen","Carbon Dioxide","Nitrogen"],correct:0},
+      {q:"How many colors in a rainbow?",a:["6","7","8"],correct:1},
+      {q:"Which animal is the King of the Jungle?",a:["Tiger","Lion","Elephant"],correct:1},
+      {q:"Which bird is a symbol of peace?",a:["Dove","Eagle","Swan"],correct:0},
+      {q:"What is H2O?",a:["Oxygen","Water","Hydrogen"],correct:1},
+      {q:"Which flower for Valentine’s?",a:["Rose","Tulip","Lily"],correct:0}
+    ];
+    let currentQ=0,score=0;
+    function startQuiz(){
+      currentQ=0;score=0;
+      document.querySelectorAll('.message').forEach(el=>el.style.display='none');
+      document.getElementById('quiz').style.display='block';
+      showQuestion();
+    }
+    function showQuestion(){
+      const q=questions[currentQ];
+      let html=`<p><b>${q.q}</b></p>`;
+      q.a.forEach((ans,i)=>{ html+=`<button onclick="answer(${i})">${ans}</button><br>`; });
+      document.getElementById('quiz').innerHTML=html;
+    }
+    function answer(i){
+      if(i===questions[currentQ].correct) score++;
+      currentQ++;
+      if(currentQ<questions.length) showQuestion();
+      else endQuiz();
+    }
+    function endQuiz(){
+      document.getElementById('quiz').style.display='none';
+      document.getElementById('result').style.display='block';
+      document.getElementById('scoreText').innerText=`You got ${score}/${questions.length}!`;
+      let msg="";
+      if(score<=4) msg="Great effort! 🌱 Keep trying!";
+      else if(score<=7) msg="Nice work! 🌸 You're improving!";
+      else msg="Excellent! 🌟 You really know your facts!";
+      document.getElementById('finalMessage').innerText=msg;
+    }
+
+    function showFeedback(){
+      document.getElementById('result').style.display='none';
+      document.getElementById('feedback').style.display='block';
+    }
+
+    /* 😅 Yes / No buttons mechanics */
+    let noCount=0;
+    function noFeedback(){
+      noCount++;
+      const noBtn=document.getElementById('noBtn');
+      const yesBtn=document.getElementById('yesBtn');
+      if(noCount<=3){
+        const x=Math.floor(Math.random()*200)-100;
+        const y=Math.floor(Math.random()*200)-100;
+        noBtn.style.transform=`translate(${x}px,${y}px)`;
+        yesBtn.style.transform=`scale(${1+noCount*0.2})`;
+      }
+      if(noCount===3){
+        document.getElementById('feedbackNote').innerText="😆 Joke lang fine, thanks for playing anyway!";
+      }
+    }
+
+    function yesFeedback(){
+      document.getElementById('feedback').innerHTML="<h2>Yayyy! 💖 I'm glad it helped!</h2><p>Keep staying positive po 🌸✨</p>";
+      startConfetti();
+    }
+
+    /* 🎉 Confetti effect */
+    const confettiCanvas=document.getElementById("confettiCanvas");
+    const confCtx=confettiCanvas.getContext("2d");
+    let confettiParticles=[];
+    function startConfetti(){
+      confettiParticles=[];
+      for(let i=0;i<150;i++){
+        confettiParticles.push({
+          x:Math.random()*window.innerWidth,
+          y:Math.random()*window.innerHeight-window.innerHeight,
+          r:Math.random()*6+4,
+          d:Math.random()*150+50,
+          color:`hsl(${Math.random()*360},100%,50%)`,
+          tilt:Math.random()*10-10
+        });
+      }
+      requestAnimationFrame(drawConfetti);
+    }
+    function drawConfetti(){
+      confCtx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+      confettiParticles.forEach(p=>{
+        confCtx.beginPath();
+        confCtx.fillStyle=p.color;
+        confCtx.arc(p.x,p.y,p.r,0,Math.PI*2,true);
+        confCtx.fill();
+        p.y+=p.d/100;
+        if(p.y>window.innerHeight){
+          p.y=-10; p.x=Math.random()*window.innerWidth;
+        }
+      });
+      requestAnimationFrame(drawConfetti);
+    }
+    window.onresize=()=>{confettiCanvas.width=window.innerWidth;confettiCanvas.height=window.innerHeight;};
+    window.onresize();
+  </script>
+</body>
+</html>
